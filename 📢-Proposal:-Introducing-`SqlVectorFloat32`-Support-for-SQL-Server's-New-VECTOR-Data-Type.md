@@ -43,7 +43,7 @@ public class SqlVectorFloat32 : INullable, ISqlVector
 }
 ```
 
-⚠️ **Note:** SqVectorFloat32.Null represents value for a 0 element vector column and exists only for compatibility purpose with `System.Data.DataTable` and is not recommended for representing null values.
+⚠️ **Note:** SqVectorFloat32.Null represents null value for a 0 element vector column and exists only for comptaibility purpose with System.Data.DataTable and is not recommended for representing null values.
 
 ### 🧪 Sample Usage of `SqlVectorFloat32`
 
@@ -63,6 +63,10 @@ vectorParam.Value = new SqlVectorFloat32(new float[] { 1.1f, 2.2f, 3.3f });
 command.Parameters.Add(vectorParam);
 
 command.ExecuteNonQuery();
+```
+**Or using**
+```csharp
+var vectorParam = new SqlParameter("@VectorData", new SqlVectorFloat32(new float[] { 1.1f, 2.2f, 3.3f }));
 ```
 
 **Or using AddWithValue**
