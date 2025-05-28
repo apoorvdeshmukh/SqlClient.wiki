@@ -1,5 +1,3 @@
-## 📢 Proposal: Introducing `SqlFloatVector` Support for SQL Server's New VECTOR Data Type
-
 **Status**: Proposed  
 **Related Documentation**: [VECTOR (Transact-SQL)](https://learn.microsoft.com/en-in/sql/t-sql/data-types/vector-data-type?view=azuresqldb-current&tabs=csharp-sample)
 
