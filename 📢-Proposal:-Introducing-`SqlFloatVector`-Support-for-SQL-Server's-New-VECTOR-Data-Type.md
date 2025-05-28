@@ -10,7 +10,7 @@ With SQL Server's new support for the `VECTOR` data type, we propose adding firs
 This proposal introduces:
 
 - A new `SqlFloatVector` class that provides a managed representation of the `VECTOR` SQL type.
-- Full support for reading and writing vector values using `SqlParameter`, `SqlDataReader`, `SqlBulkCopy`, and Table-Valued Parameters (TVPs).
+- Full support for reading and writing vector values using `SqlParameter`, `SqlDataReader` and `SqlBulkCopy`.
 - Serialization and deserialization logic that complies with the TDS wire format for `VECTOR`.
 
 ---
