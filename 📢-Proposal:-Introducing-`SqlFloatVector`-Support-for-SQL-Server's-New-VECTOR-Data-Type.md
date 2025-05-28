@@ -5,11 +5,11 @@
 
 ### 🎯 Summary
 
-With SQL Server's new support for the `VECTOR` data type, we propose adding first-class support for interacting with it through a new public API: `SqlFloatVector`. This type will be included in the `Microsoft.Data.SqlTypes` namespace in SqlClient.
+With SQL Server's new support for the `VECTOR` data type, we propose adding first-class support for interacting with it through a new public API: `SqlVectorFloat32`. This type will be included in the `Microsoft.Data.SqlTypes` namespace in SqlClient.
 
 This proposal introduces:
 
-- A new `SqlFloatVector` class that provides a managed representation of the `VECTOR` SQL type.
+- A new `SqlVectorFloat32` class that provides a managed representation of the `VECTOR` SQL type.
 - Full support for reading and writing vector values using `SqlParameter`, `SqlDataReader` and `SqlBulkCopy`.
 - Serialization and deserialization logic that complies with the TDS wire format for `VECTOR`.
 
@@ -22,30 +22,32 @@ The new `VECTOR` type in SQL Server enables machine learning, embedding, and AI 
 - `ElementCount`
 - `ElementType`
 
-Due to these requirements, there is **no direct CLR equivalent** for the SQL Server `VECTOR` type (i.e., no `float[]` mapping). As such, we need to introduce a new structured type—`SqlFloatVector`—to handle this correctly.
+Due to these requirements, there is **no direct CLR equivalent** for the SQL Server `VECTOR` type (i.e., no `float[]` mapping). As such, we need to introduce a new structured type—`SqlVectorFloat32`—to handle this correctly.
 
 ---
 
 ### ✅ Proposed API Surface
 
 ```csharp
-public class SqlFloatVector : INullable, ISqlVector
+public class SqlVectorFloat32 : INullable, ISqlVector
 {
-    public SqlFloatVector(int length);
-    public SqlFloatVector(float[] values);
+    public SqlVectorFloat32(int length);
+    public SqlVectorFloat32(float[] values);
 
     public float[] ToArray();
     public override string ToString();
 
     public bool IsNull { get; }
-    public static SqlFloatVector Null { get; }
-    public int ElementCount { get; }
+    public static SqlVectorFloat32 Null { get; }   
+    public int Length { get; }
 }
 ```
 
-### 🧪 Sample Usage of `SqlFloatVector`
+⚠️ **Note:** SqVectorFloat32.Null represents value for a 0 element vector column and exists only for compatibility purpose with `System.Data.DataTable` and is not recommended for representing null values.
 
-Below are sample code snippets that illustrate how to use `SqlFloatVector` with various ADO.NET operations.
+### 🧪 Sample Usage of `SqlVectorFloat32`
+
+Below are sample code snippets that illustrate how to use `SqlVectorFloat32` with various ADO.NET operations.
 
 ---
 
@@ -57,7 +59,7 @@ var command = new SqlCommand("INSERT INTO dbo.vectors (id, v) VALUES (@Id, @Vect
 command.Parameters.AddWithValue("@Id", 1);
 
 var vectorParam = new SqlParameter("@VectorData", SqlDbTypeExtensions.Vector);
-vectorParam.Value = new SqlFloatVector(new float[] { 1.1f, 2.2f, 3.3f });
+vectorParam.Value = new SqlVectorFloat32(new float[] { 1.1f, 2.2f, 3.3f });
 command.Parameters.Add(vectorParam);
 
 command.ExecuteNonQuery();
@@ -65,7 +67,7 @@ command.ExecuteNonQuery();
 
 **Or using AddWithValue**
 ```csharp
-command.Parameters.AddWithValue("@VectorData", new SqlFloatVector(new float[] { 1.1f, 2.2f, 3.3f });
+command.Parameters.AddWithValue("@VectorData", new SqlVectorFloat32(new float[] { 1.1f, 2.2f, 3.3f });
 ```
 
 
@@ -76,25 +78,25 @@ command.Parameters.AddWithValue("@Id", 2);
 
 // Still provide the element count, even for null
 var vectorParam = new SqlParameter("@VectorData", SqlDbTypeExtensions.Vector);
-vectorParam.Value = new SqlFloatVector(3);  // Null vector with dimension
+vectorParam.Value = new SqlVectorFloat32(3);  // Null vector with dimension
 command.Parameters.Add(vectorParam);
 
 command.ExecuteNonQuery();
 ```
 
-**Reading Vector Values From Sql Server Table With SqlDataReader.GetSqlFloatVector()**
+**Reading Vector Values From Sql Server Table With SqlDataReader.GetSqlVectorFloat32()**
 ```csharp
 using (SqlDataReader reader = command.ExecuteReader())
 {
     while (reader.Read())
     {
-        SqlFloatVector vector = reader.GetSqlFloatVector(0);
+        SqlVectorFloat32 vector = reader.GetSqlVectorFloat32(0);
     }
 }
 ```
 **Or using DbDataReader.GetValue()**
 ```csharp
-SqlFloatVectorvector = (SqlFloatVector)reader.GetValue(0);
+SqlVectorFloat32vector = (SqlVectorFloat32)reader.GetValue(0);
 ```
 
 **Using Vectors in StoredProcedure**
@@ -113,11 +115,11 @@ command.CommandType = CommandType.StoredProcedure;
 
 var inputParam = new SqlParameter("@InputData", SqlDbTypeExtensions.Vector)
 {
-    Value = new SqlFloatVector(new float[] { 4.4f, 5.5f, 6.6f })
+    Value = new SqlVectorFloat32(new float[] { 4.4f, 5.5f, 6.6f })
 };
 var outputParam = new SqlParameter("@OutputData", SqlDbTypeExtensions.Vector)
 {
-    Value = new SqlFloatVector(3), //Declare output parameter for a vector column that accepts only 3 elements
+    Value = new SqlVectorFloat32(3), //Declare output parameter for a vector column that accepts only 3 elements
     Direction = ParameterDirection.Output
 };
 
@@ -125,6 +127,6 @@ command.Parameters.Add(inputParam);
 command.Parameters.Add(outputParam);
 command.ExecuteNonQuery();
 
-var result = (SqlFloatVector)outputParam.Value;
+var result = (SqlVectorFloat32)outputParam.Value;
 Console.WriteLine(string.Join(", ", result.ToArray()));
 ```
